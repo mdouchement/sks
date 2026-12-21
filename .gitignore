@@ -1,0 +1,6 @@
+**.DS_Store
+.envrc
+.superpowers
+dist/
+TODO.md
+/sks

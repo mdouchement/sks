@@ -1,0 +1,54 @@
+# https://taskfile.dev
+# https://github.com/mdouchement/checksum
+
+version: '3'
+
+vars:
+  VERSION: 0.1.0
+  REVISION: { sh: git rev-parse HEAD }
+
+env:
+  GO111MODULE: on
+  CGO_ENABLED: 0
+
+tasks:
+  clean:
+    desc: Clean project
+    cmds:
+      - rm -rf ./dist
+
+  build-all:
+    desc: Build all binaries
+    cmds:
+      - task: clean
+      - mkdir -p dist
+      # Supported dist:    go tool dist list
+      - |
+        pairs=(linux/amd64 darwin/arm64 darwin/amd64)
+
+        for pair in "${pairs[@]}"
+        do
+          os="${pair%/*}"
+          arch="${pair#*/}"
+
+          env GOOS=${os} GOARCH=${arch} go build -ldflags "{{.LDFLAGS | splitList "\n" | join " "}}" -o ./dist/sks-${os}-${arch} cmd/sks/*.go
+          ( cd ./dist && checksum --algs="sha256" --append-to checksum.txt sks-${os}-${arch} )
+        done
+      - |
+        pairs=(windows/amd64)
+
+        for pair in "${pairs[@]}"
+        do
+          os="${pair%/*}"
+          arch="${pair#*/}"
+
+          env GOOS=${os} GOARCH=${arch} go build -ldflags "{{.LDFLAGS | splitList "\n" | join " "}}" -o ./dist/sks-${os}-${arch}.exe cmd/sks/*.go
+          ( cd ./dist && checksum --algs="sha256" --append-to checksum.txt sks-${os}-${arch}.exe )
+        done
+    vars:
+      LDFLAGS: |
+        -s
+        -w
+        -X github.com/mdouchement/sks/internal.version={{.VERSION}}
+        -X github.com/mdouchement/sks/internal.revision={{ printf "%.7s" .REVISION }}
+        -X github.com/mdouchement/sks/internal.date={{now | date "2006-01-02~15:04:05"}}

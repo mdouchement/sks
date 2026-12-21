@@ -1,0 +1,15 @@
+destinations:
+- ~/.config/opencode/skills/
+skills:
+- repo: https://github.com/AminBlg/SimpleEnglish
+  files:
+  # Copy everything within the directory
+  - /skills/*
+- repo: https://github.com/anthropics/skills
+  files:
+  # Copy the directory
+  - /skills/skill-creator
+# Cloning from private repository
+- repo: git@example.com:private-user/skills.git
+  files:
+  - /skills/*
